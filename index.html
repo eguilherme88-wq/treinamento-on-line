@@ -999,8 +999,7 @@ function offerDriveAuthorization() {
   drivePromptShown = true;
   const dialog = openModal("Acesso aos vídeos do treinamento", `
     <p>Os vídeos dos treinamentos ficam guardados no Google Drive, numa conta Google da empresa. Para assisti-los, o Google precisa autorizar o acesso a esses vídeos.</p>
-    <p>Clique em <strong>Continuar com Google</strong> e, na janela que abrir, escolha a conta:</p>
-    <p><strong>${esc(email)}</strong></p>
+    <p>Clique em <strong>Continuar com Google</strong> e, na janela que abrir, escolha a conta indicada pelo administrador.</p>
     <p class="small muted">O sistema só consegue ver os vídeos (não altera nem apaga nada no Drive). A autorização vale por cerca de 1 hora.</p>
     <p id="driveLoginStatus" role="alert" class="small"></p>`,
     async () => {
@@ -1015,7 +1014,11 @@ function offerDriveAuthorization() {
         return false;
       }
     }, "Continuar com Google");
-  $("[data-close]:not([aria-label])", dialog)?.remove();
+  $$("[data-close]", dialog).forEach(b => b.remove());
+  // Sem fechar pelo X nem pela tecla Esc: só sai autorizando.
+  const block = e => e.preventDefault();
+  dialog.addEventListener("cancel", block);
+  dialog.addEventListener("close", () => dialog.removeEventListener("cancel", block), { once: true });
 }
 
 // Confirma que o service worker atual sabe repassar o vídeo do Drive em streaming.
