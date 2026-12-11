@@ -857,6 +857,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", syncChro
 /* ---------- marca, logo e direitos reservados ---------- */
 const DEFAULT_MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>';
 const sysName = () => cfg().nome || "Treinamentos";
+// Versão do sistema: atualize a cada publicação.
+const APP_VERSION = "1.5.0", APP_VERSION_DATE = "11/12/2026";
+const footerText = () => `${rightsText()} · Versão ${APP_VERSION} (${APP_VERSION_DATE})`;
 const rightsText = () => { const c = cfg(); const t = String(c.titular || c.nome || "Plataforma de Treinamento e Integração").trim().replace(/\.+$/, ""); return `© ${new Date().getFullYear()} ${t}. Todos os direitos reservados.`; };
 function applyBranding() {
   const c = cfg(), logo = typeof c.logo === "string" && c.logo.startsWith("data:image/") ? c.logo : "";
@@ -867,7 +870,7 @@ function applyBranding() {
   });
   $$("[data-brand-name]").forEach(el => el.textContent = sysName());
   $$("[data-brand-sub]").forEach(el => el.textContent = c.subtitulo || "Integração e capacitação");
-  $$("[data-rights]").forEach(el => el.textContent = rightsText());
+  $$("[data-rights]").forEach(el => el.textContent = footerText());
   document.title = c.nome || "Plataforma de Treinamento e Integração";
   const fav = $("#favicon"); if (fav) fav.href = logo || "data:,";
 }
@@ -1131,7 +1134,7 @@ function render() {
   const notice = !caps.canWrite ? `<div class="notice">Seu acesso permite apenas visualizar. Peça ao responsável para liberar edição.</div>` : "";
   const fn = { painel: viewPainel, treinamentos: viewTreinamentos, funcionarios: viewFuncionarios, areas: viewAreas, estudar: viewEstudar, certificados: viewCertificados, acessos: viewAcessos, config: viewConfig }[route] || viewSemAcesso;
   const oldWrap = $("#playerWrap");
-  v.innerHTML = notice + fn() + `<footer class="rights" data-rights>${esc(rightsText())}</footer>`;
+  v.innerHTML = notice + fn() + `<footer class="rights" data-rights>${esc(footerText())}</footer>`;
   const slot = $("#playerWrap");
   if (oldWrap && slot && oldWrap.dataset.key === slot.dataset.key) slot.replaceWith(oldWrap);
   else if (oldWrap) closePlayer(oldWrap);
