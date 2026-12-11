@@ -998,9 +998,10 @@ function offerDriveAuthorization() {
   if (document.querySelector("dialog[open]") || !can("estudar") || !state.trainings.some(t => driveVideo(t.videoId))) return;
   drivePromptShown = true;
   const dialog = openModal("Acesso aos vídeos do treinamento", `
-    <p>Na janela do Google, use a conta indicada pelo administrador:</p>
+    <p>Os vídeos dos treinamentos ficam guardados no Google Drive, numa conta Google da empresa. Para assisti-los, o Google precisa autorizar o acesso a esses vídeos.</p>
+    <p>Clique em <strong>Continuar com Google</strong> e, na janela que abrir, escolha a conta:</p>
     <p><strong>${esc(email)}</strong></p>
-    <p class="small muted">Você pode autorizar agora ou quando abrir uma aula com vídeo do Drive.</p>
+    <p class="small muted">O sistema só consegue ver os vídeos (não altera nem apaga nada no Drive). A autorização vale por cerca de 1 hora; você também pode autorizar depois, ao abrir uma aula.</p>
     <p id="driveLoginStatus" role="alert" class="small"></p>`,
     async () => {
       const status = $("#driveLoginStatus", dialog);
@@ -1132,6 +1133,7 @@ function render() {
   if (oldWrap && slot && oldWrap.dataset.key === slot.dataset.key) slot.replaceWith(oldWrap);
   else if (oldWrap) closePlayer(oldWrap);
   bindView();
+  offerDriveAuthorization();
 }
 
 /* ---------- Painel ---------- */
