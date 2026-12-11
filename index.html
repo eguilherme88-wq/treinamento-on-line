@@ -666,7 +666,7 @@ const Store = {
     let unsubs = [];
     const stop = () => { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; PRIV.forEach(c => state[c] = []); };
     Store.startSession = (uid) => {
-      stop(); drivePromptShown = false; authUid = uid; caps.mode = "loading";
+      stop(); drivePromptShown = false; authUid = uid; driveAuthorization = restoreDriveAuth(uid); caps.mode = "loading";
       const seen = new Set();
       PRIV.forEach(col => {
         unsubs.push(db.collection(col).onSnapshot(snap => {
@@ -688,7 +688,7 @@ const Store = {
     fb.auth.onChange(async (user) => {
       if (caps.settingUp) return;
       if (user) { Store.startSession(user.uid); return; }
-      stop(); driveAuthorization = null; drivePromptShown = false; authUid = null; me = null;
+      stop(); driveAuthorization = null; rememberDriveAuth(null); drivePromptShown = false; authUid = null; me = null;
       caps.setupDone = await fb.auth.setupDone();
       caps.mode = "shared";
       render();
@@ -815,10 +815,21 @@ async function saveConfig(patch) { const { id, ...cur } = cfg(); await Store.sav
 let authUid = null, authMsg = "";
 let driveAuthorization = null;
 let drivePromptShown = false;
+// Guarda a autorização do Drive (válida ~1h) só nesta janela, para não pedir de novo a cada recarga.
+const DRIVE_AUTH_KEY = "partner.driveAuth";
+function rememberDriveAuth(a) {
+  try { a ? sessionStorage.setItem(DRIVE_AUTH_KEY, JSON.stringify(a)) : sessionStorage.removeItem(DRIVE_AUTH_KEY); } catch {}
+}
+function restoreDriveAuth(uid) {
+  try {
+    const a = JSON.parse(sessionStorage.getItem(DRIVE_AUTH_KEY) || "null");
+    return a && a.user === uid && a.token && a.expiresAt > Date.now() + 60_000 ? a : null;
+  } catch { return null; }
+}
 const sessionUser = () => authUid ? state.users.find(u => u.id === authUid && u.ativo !== false) || null : null;
 const loginTry = { fails: 0, until: 0 };
 function logout() {
-  driveAuthorization = null;
+  driveAuthorization = null; rememberDriveAuth(null);
   const pw = $("#playerWrap"); if (pw) closePlayer(pw);
   $$("dialog[open]").forEach(d => d.close());
   me = null; authUid = null; if (caps.auth) caps.auth.logout();
@@ -974,6 +985,7 @@ function authorizeDrive() {
           expiresAt: Date.now() + Math.max(0, Number(result.expires_in) || 0) * 1000
         };
         driveAuthorization = authorization;
+        rememberDriveAuth(authorization);
         resolve(authorization);
       }
     }).requestAccessToken({ prompt: "" });
@@ -1120,7 +1132,6 @@ function render() {
   if (oldWrap && slot && oldWrap.dataset.key === slot.dataset.key) slot.replaceWith(oldWrap);
   else if (oldWrap) closePlayer(oldWrap);
   bindView();
-  offerDriveAuthorization();
 }
 
 /* ---------- Painel ---------- */
